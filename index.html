@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Roller School 工作平台</title>
+
+  <!-- PWA / 手機加入主畫面 -->
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RS Work" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <style>
+    :root {
+      --bar-bg: #0f172a;
+      --bar-border: rgba(255, 255, 255, 0.08);
+      --tab-text: #94a3b8;
+      --tab-hover: #e2e8f0;
+      --tab-active-bg: #2563eb;
+      --tab-active-text: #ffffff;
+      --stage-bg: #f1f5f9;
+      --app-height: 100dvh;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: var(--app-height);
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bar-bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: var(--app-height);
+      overflow: hidden;
+    }
+
+    /* 頂部系統切換列 */
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: calc(6px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) 6px calc(8px + env(safe-area-inset-left, 0px));
+      background: var(--bar-bg);
+      border-bottom: 1px solid var(--bar-border);
+      user-select: none;
+      z-index: 10;
+    }
+
+    .brand {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px 0 4px;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .nav {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .tab {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--tab-text);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      height: 30px;
+      padding: 0 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab:hover {
+      color: var(--tab-hover);
+    }
+
+    .tab.active {
+      background: var(--tab-active-bg);
+      color: var(--tab-active-text);
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.4);
+    }
+
+    .tab .label-full {
+      display: none;
+    }
+
+    .tab .label-short {
+      display: inline;
+    }
+
+    .actions {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--tab-text);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover,
+    .icon-btn:active {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-btn.open-ext {
+      display: none;
+    }
+
+    .icon-btn.spinning svg {
+      animation: spin 0.7s linear infinite;
+    }
+
+    /* 內容區：精準填滿剩餘高度，確保內部 position: fixed 貼底 */
+    .stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      background: var(--stage-bg);
+      overflow: hidden;
+    }
+
+    .app-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: none;
+      background: var(--stage-bg);
+    }
+
+    .app-frame.active {
+      display: block;
+    }
+
+    /* 載入遮罩 */
+    .loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: var(--stage-bg);
+      color: #475569;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 5;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .loader.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid #cbd5e1;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 平板及電腦版 */
+    @media (min-width: 640px) {
+      .topbar {
+        padding: 6px 12px;
+        gap: 12px;
+      }
+
+      .brand {
+        display: inline-flex;
+      }
+
+      .nav {
+        flex: 0 1 auto;
+        display: inline-flex;
+        gap: 4px;
+      }
+
+      .tab {
+        padding: 0 14px;
+        font-size: 13px;
+        height: 32px;
+      }
+
+      .tab .label-full {
+        display: inline;
+      }
+
+      .tab .label-short {
+        display: none;
+      }
+
+      .actions {
+        margin-left: auto;
+        gap: 4px;
+      }
+
+      .icon-btn.open-ext {
+        display: inline-flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot">RS</span>
+        <span>Roller School</span>
+      </div>
+
+      <nav class="nav" role="tablist" aria-label="系統切換">
+        <button class="tab" type="button" role="tab" data-app="students" aria-selected="false">
+          <span class="label-short">學生</span>
+          <span class="label-full">學生管理</span>
+        </button>
+        <button class="tab" type="button" role="tab" data-app="receipt" aria-selected="false">
+          <span class="label-short">收據</span>
+          <span class="label-full">收據生成</span>
+        </button>
+        <button class="tab" type="button" role="tab" data-app="sales" aria-selected="false">
+          <span class="label-short">器材</span>
+          <span class="label-full">器材系統</span>
+        </button>
+        <button class="tab" type="button" role="tab" data-app="skatelog" aria-selected="false">
+          <span class="label-short">SKATE</span>
+          <span class="label-full">SKATE LOG</span>
+        </button>
+      </nav>
+
+      <div class="actions">
+        <button class="icon-btn" id="btnReload" type="button" title="重新整理目前系統" aria-label="重新整理目前系統">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+        <a class="icon-btn open-ext" id="btnExternal" href="#" target="_blank" rel="noopener" title="在新分頁開啟" aria-label="在新分頁開啟">
+          <svg viewBox="0 0 24 24">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <div class="loader" id="loader" aria-live="polite">
+        <div class="spinner"></div>
+        <span id="loaderText">載入中…</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const APPS = {
+        students: {
+          name: '學生管理',
+          url: 'https://script.google.com/macros/s/AKfycbyvRfecDfD2cVVqh3M-vh7VQgN8x6v7PRloHyCST5TpK3rfWXVEcOPnYWKAf6X40MDZAA/exec'
+        },
+        receipt: {
+          name: '收據生成',
+          url: 'https://script.google.com/macros/s/AKfycbyXyxaB3gcN3eZJyN7Hn7f-KVk1SAw8dLlEUi-fT_gtBc9VwIqOm1vWl0SZRNq2v-_HNQ/exec'
+        },
+        sales: {
+          name: '器材系統',
+          url: 'https://script.google.com/macros/s/AKfycbyyqNefiTZbCH2tvKbJyXrXwjHbq5jIUYBrMnc6RDXaRK6qXp0vmu8XYleUmNNROLaymA/exec'
+        },
+        skatelog: {
+          name: 'SKATE LOG',
+          url: 'https://script.google.com/macros/s/AKfycbyyjT_aV0XunYyqhdwPSg8VDRyah-sEryZbeRQOob3tF2Kj0oHLWK7dkfwOcmjeMoGz/exec'
+        }
+      };
+
+      const STORAGE_KEY = 'rs_work_last_app';
+      const DEFAULT_APP = 'students';
+
+      const stage = document.getElementById('stage');
+      const loader = document.getElementById('loader');
+      const loaderText = document.getElementById('loaderText');
+      const btnReload = document.getElementById('btnReload');
+      const btnExternal = document.getElementById('btnExternal');
+      const tabs = Array.from(document.querySelectorAll('.tab'));
+
+      const frames = {};
+      const loaded = {};
+      let currentKey = null;
+      let loaderTimer = null;
+
+      // 動態同步真實可視高度（兼容手機瀏覽器網址列伸縮與鍵盤彈出）
+      function syncViewportHeight() {
+        const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        document.documentElement.style.setProperty('--app-height', Math.round(h) + 'px');
+        if (window.scrollY !== 0) window.scrollTo(0, 0);
+      }
+
+      syncViewportHeight();
+      window.addEventListener('resize', syncViewportHeight);
+      window.addEventListener('orientationchange', () => setTimeout(syncViewportHeight, 150));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncViewportHeight);
+      }
+
+      function showLoader(name) {
+        clearTimeout(loaderTimer);
+        loaderText.textContent = '正在載入 ' + name + '…';
+        loader.classList.add('visible');
+        // 保險：避免某些瀏覽器未觸發 load 事件而一直遮住
+        loaderTimer = setTimeout(hideLoader, 10000);
+      }
+
+      function hideLoader() {
+        clearTimeout(loaderTimer);
+        loader.classList.remove('visible');
+        btnReload.classList.remove('spinning');
+      }
+
+      function buildUrl(key, extraParams) {
+        const base = APPS[key].url;
+        if (!extraParams || !extraParams.toString()) return base;
+        return base + '?' + extraParams.toString();
+      }
+
+      function getOrCreateFrame(key, targetUrl, forceReload) {
+        let frame = frames[key];
+        if (!frame) {
+          frame = document.createElement('iframe');
+          frame.className = 'app-frame';
+          frame.title = APPS[key].name;
+          frame.allow = 'camera; microphone; geolocation; clipboard-read; clipboard-write; fullscreen';
+          frame.allowFullscreen = true;
+          frame.referrerPolicy = 'strict-origin-when-cross-origin';
+          frame.addEventListener('load', () => {
+            if (frame.getAttribute('src') === 'about:blank') return;
+            loaded[key] = true;
+            if (currentKey === key) hideLoader();
+          });
+          stage.appendChild(frame);
+          frames[key] = frame;
+        }
+
+        if (forceReload || !frame.dataset.loadedUrl || frame.dataset.loadedUrl !== targetUrl) {
+          loaded[key] = false;
+          frame.dataset.loadedUrl = targetUrl;
+          frame.src = targetUrl;
+        }
+        return frame;
+      }
+
+      function selectApp(key, options) {
+        if (!APPS[key]) key = DEFAULT_APP;
+        const opts = options || {};
+        const targetUrl = buildUrl(key, opts.extraParams);
+        const frame = getOrCreateFrame(key, targetUrl, !!opts.forceReload);
+
+        currentKey = key;
+
+        Object.keys(frames).forEach((k) => {
+          frames[k].classList.toggle('active', k === key);
+        });
+
+        tabs.forEach((tab) => {
+          const isActive = tab.dataset.app === key;
+          tab.classList.toggle('active', isActive);
+          tab.setAttribute('aria-selected', String(isActive));
+        });
+
+        btnExternal.href = targetUrl;
+        document.title = APPS[key].name + '｜Roller School';
+
+        if (!loaded[key] || opts.forceReload) {
+          showLoader(APPS[key].name);
+        } else {
+          hideLoader();
+        }
+
+        if (!opts.skipHistory) {
+          try {
+            localStorage.setItem(STORAGE_KEY, key);
+          } catch (_) {}
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set('app', key);
+          if (!opts.keepExtraParams) {
+            Array.from(nextUrl.searchParams.keys()).forEach((k) => {
+              if (k !== 'app') nextUrl.searchParams.delete(k);
+            });
+          }
+          history.replaceState(null, '', nextUrl.toString());
+        }
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const key = tab.dataset.app;
+          if (key === currentKey) return;
+          selectApp(key);
+        });
+      });
+
+      btnReload.addEventListener('click', () => {
+        if (!currentKey) return;
+        btnReload.classList.add('spinning');
+        const currentUrl = frames[currentKey] && frames[currentKey].dataset.loadedUrl;
+        const frame = frames[currentKey];
+        if (frame && currentUrl) {
+          loaded[currentKey] = false;
+          showLoader(APPS[currentKey].name);
+          frame.src = 'about:blank';
+          setTimeout(() => {
+            frame.src = currentUrl;
+          }, 40);
+        } else {
+          selectApp(currentKey, { forceReload: true, skipHistory: true });
+        }
+      });
+
+      // 初始化：支援 ?app=sales&studentId=xxx 等參數透傳
+      const initParams = new URLSearchParams(window.location.search);
+      const paramApp = initParams.get('app');
+      const extraParams = new URLSearchParams();
+      initParams.forEach((v, k) => {
+        if (k !== 'app') extraParams.set(k, v);
+      });
+
+      let startApp = DEFAULT_APP;
+      if (paramApp && APPS[paramApp]) {
+        startApp = paramApp;
+      } else {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved && APPS[saved]) startApp = saved;
+        } catch (_) {}
+      }
+
+      selectApp(startApp, {
+        extraParams: extraParams,
+        keepExtraParams: !!extraParams.toString()
+      });
+    })();
+  </script>
+</body>
+</html>
