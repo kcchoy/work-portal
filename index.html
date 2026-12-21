@@ -44,6 +44,10 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     }
 
+    .hidden {
+      display: none !important;
+    }
+
     .shell {
       display: flex;
       flex-direction: column;
@@ -95,8 +99,7 @@
     .nav {
       flex: 1 1 auto;
       min-width: 0;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      display: flex;
       gap: 4px;
       background: rgba(255, 255, 255, 0.06);
       padding: 3px;
@@ -104,6 +107,8 @@
     }
 
     .tab {
+      flex: 1 1 0;
+      min-width: 0;
       appearance: none;
       border: 0;
       background: transparent;
@@ -147,7 +152,24 @@
       flex: 0 0 auto;
       display: flex;
       align-items: center;
-      gap: 2px;
+      gap: 4px;
+    }
+
+    .user-chip {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .icon-btn {
@@ -172,6 +194,11 @@
       color: #ffffff;
     }
 
+    .icon-btn.danger:hover {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+    }
+
     .icon-btn svg {
       width: 16px;
       height: 16px;
@@ -190,7 +217,7 @@
       animation: spin 0.7s linear infinite;
     }
 
-    /* 內容區：精準填滿剩餘高度，確保內部 position: fixed 貼底 */
+    /* 內容區 */
     .stage {
       position: relative;
       flex: 1 1 auto;
@@ -251,6 +278,164 @@
       to { transform: rotate(360deg); }
     }
 
+    /* 統一登入畫面 */
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      color: #0f172a;
+    }
+
+    .auth-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+
+    .auth-title {
+      margin: 0;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .auth-sub {
+      margin: 6px 0 20px;
+      text-align: center;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .auth-field {
+      margin-bottom: 14px;
+    }
+
+    .auth-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .auth-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      color: #0f172a;
+      background: #f8fafc;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .auth-input:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+    }
+
+    .remember-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 14px 0 16px;
+      font-size: 13px;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .remember-row input {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: #2563eb;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .remember-hint {
+      display: block;
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .auth-error {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .auth-btn {
+      width: 100%;
+      height: 44px;
+      border: 0;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .auth-btn:hover {
+      background: #1d4ed8;
+    }
+
+    .auth-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .auth-footer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .auth-footer a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .auth-footer a:hover {
+      text-decoration: underline;
+    }
+
     /* 平板及電腦版 */
     @media (min-width: 640px) {
       .topbar {
@@ -269,6 +454,7 @@
       }
 
       .tab {
+        flex: 0 0 auto;
         padding: 0 14px;
         font-size: 13px;
         height: 32px;
@@ -284,7 +470,11 @@
 
       .actions {
         margin-left: auto;
-        gap: 4px;
+        gap: 6px;
+      }
+
+      .user-chip {
+        display: inline-flex;
       }
 
       .icon-btn.open-ext {
@@ -294,7 +484,44 @@
   </style>
 </head>
 <body>
-  <div class="shell">
+  <!-- 統一登入畫面（一次登入，四套系統免重複登入） -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-logo">RS</div>
+      <h1 class="auth-title">Roller School 工作平台</h1>
+      <p class="auth-sub">一次登入，暢通使用各工作系統</p>
+
+      <div class="auth-error hidden" id="authError" role="alert"></div>
+
+      <form id="authForm">
+        <div class="auth-field">
+          <label class="auth-label" for="authEmail">員工電郵</label>
+          <input class="auth-input" id="authEmail" type="email" autocomplete="email" placeholder="請輸入員工打卡系統登記的電郵" required />
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="authPassword">密碼</label>
+          <input class="auth-input" id="authPassword" type="password" autocomplete="current-password" placeholder="請輸入密碼" required />
+        </div>
+
+        <label class="remember-row">
+          <input type="checkbox" id="rememberDevice" />
+          <span>
+            記住此裝置（保持登入 7 天）
+            <span class="remember-hint">僅建議於個人手機或電腦勾選；門市共用平板請勿勾選</span>
+          </span>
+        </label>
+
+        <button class="auth-btn" id="authSubmitBtn" type="submit">登入工作平台</button>
+      </form>
+
+      <div class="auth-footer">
+        需要修改密碼或打卡？前往 <a href="https://attendance.roller-school.org/" target="_blank" rel="noopener">員工打卡系統</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主工作台 -->
+  <div class="shell hidden" id="workShell">
     <header class="topbar">
       <div class="brand">
         <span class="brand-dot">RS</span>
@@ -321,6 +548,7 @@
       </nav>
 
       <div class="actions">
+        <span class="user-chip" id="userChip" title="目前登入職員"></span>
         <button class="icon-btn" id="btnReload" type="button" title="重新整理目前系統" aria-label="重新整理目前系統">
           <svg viewBox="0 0 24 24">
             <path d="M21 12a9 9 0 1 1-2.64-6.36" />
@@ -334,6 +562,13 @@
             <line x1="10" y1="14" x2="21" y2="3" />
           </svg>
         </a>
+        <button class="icon-btn danger" id="btnLogout" type="button" title="登出所有系統" aria-label="登出所有系統">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -347,39 +582,59 @@
 
   <script>
     (function () {
+      const AUTH_API_URL = 'https://script.google.com/macros/s/AKfycbycO01fUXHnGxcK6HolhlhR8VVv3ZhBkjLVw6WbdchvycIFyIUnY_E_1mjtxvzN3hDc/exec';
+
       const APPS = {
         students: {
           name: '學生管理',
+          fullTimeOnly: true,
           url: 'https://script.google.com/macros/s/AKfycbzrfUs8leZB7k7x5lEjzRw4nqvC29qpwlkbYcgW7FxvY_Y3C7_gtq3VfRSiFpLi-8Dgqw/exec'
         },
         receipt: {
           name: '收據生成',
+          fullTimeOnly: true,
           url: 'https://script.google.com/macros/s/AKfycbyZPWUFVjRO0xFYj9NONGlJTsIej__VGN3J1mb-5SbYlCRAXIhufe7qeVYGkZ9FrWn-_g/exec'
         },
         sales: {
           name: '器材系統',
+          fullTimeOnly: true,
           url: 'https://script.google.com/macros/s/AKfycbxbsrbyLUoIhOGaEgDRaIAQVtf93Df00EcZTg0bJnWLuWX8ItN-uu2Su4i7ICbXOXuGWQ/exec'
         },
         skatelog: {
           name: 'SKATE LOG',
+          fullTimeOnly: false,
           url: 'https://script.google.com/macros/s/AKfycbw1cNt102O2iy4X1_g95GiH6bIVg9O68rEVL0rTCvqHImiWjfBbVhty-oMlmdq7eYlr/exec'
         }
       };
 
-      const STORAGE_KEY = 'rs_work_last_app';
+      const STORAGE_LAST_APP = 'rs_work_last_app';
+      const STORAGE_TOKEN = 'rs_work_portal_token';
       const DEFAULT_APP = 'students';
 
+      const authScreen = document.getElementById('authScreen');
+      const authForm = document.getElementById('authForm');
+      const authEmail = document.getElementById('authEmail');
+      const authPassword = document.getElementById('authPassword');
+      const rememberDevice = document.getElementById('rememberDevice');
+      const authError = document.getElementById('authError');
+      const authSubmitBtn = document.getElementById('authSubmitBtn');
+      const workShell = document.getElementById('workShell');
+      const userChip = document.getElementById('userChip');
       const stage = document.getElementById('stage');
       const loader = document.getElementById('loader');
       const loaderText = document.getElementById('loaderText');
       const btnReload = document.getElementById('btnReload');
       const btnExternal = document.getElementById('btnExternal');
+      const btnLogout = document.getElementById('btnLogout');
       const tabs = Array.from(document.querySelectorAll('.tab'));
 
       const frames = {};
       const loaded = {};
       let currentKey = null;
       let loaderTimer = null;
+      let portalToken = '';
+      let currentEmployee = null;
+      let isRemembered = false;
 
       // 動態同步真實可視高度（兼容手機瀏覽器網址列伸縮與鍵盤彈出）
       function syncViewportHeight() {
@@ -395,12 +650,102 @@
         window.visualViewport.addEventListener('resize', syncViewportHeight);
       }
 
+      function isFullTime(emp) {
+        const t = String((emp && emp.type) || '').trim().toLowerCase();
+        return t === 'fulltime' || t === 'full-time' || t === 'full_time' || t === 'ft' || t === '全職';
+      }
+
+      function canAccessApp(key, emp) {
+        if (!APPS[key]) return false;
+        if (!APPS[key].fullTimeOnly) return true;
+        return isFullTime(emp);
+      }
+
+      function getStoredToken() {
+        try {
+          const s = sessionStorage.getItem(STORAGE_TOKEN);
+          if (s) return { token: s, remembered: false };
+        } catch (_) {}
+        try {
+          const l = localStorage.getItem(STORAGE_TOKEN);
+          if (l) return { token: l, remembered: true };
+        } catch (_) {}
+        return { token: '', remembered: false };
+      }
+
+      function saveToken(token, remember) {
+        portalToken = token;
+        isRemembered = !!remember;
+        try { sessionStorage.removeItem(STORAGE_TOKEN); } catch (_) {}
+        try { localStorage.removeItem(STORAGE_TOKEN); } catch (_) {}
+        if (!token) return;
+        try {
+          if (remember) {
+            localStorage.setItem(STORAGE_TOKEN, token);
+          } else {
+            sessionStorage.setItem(STORAGE_TOKEN, token);
+          }
+        } catch (_) {}
+      }
+
+      function clearToken() {
+        saveToken('', false);
+        currentEmployee = null;
+      }
+
+      async function callAuthApi(action, args) {
+        const resp = await fetch(AUTH_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, args: args || [] }),
+          redirect: 'follow'
+        });
+        const text = await resp.text();
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch (_) {
+          throw new Error('認證伺服器回應異常，請稍後再試');
+        }
+        return parsed;
+      }
+
+      function showAuthError(msg) {
+        if (!msg) {
+          authError.classList.add('hidden');
+          authError.textContent = '';
+        } else {
+          authError.textContent = msg;
+          authError.classList.remove('hidden');
+        }
+      }
+
+      function showAuthScreen(errorMsg) {
+        Object.keys(frames).forEach((k) => {
+          try {
+            frames[k].src = 'about:blank';
+            frames[k].remove();
+          } catch (_) {}
+          delete frames[k];
+          delete loaded[k];
+        });
+        currentKey = null;
+        workShell.classList.add('hidden');
+        authScreen.classList.remove('hidden');
+        showAuthError(errorMsg || '');
+        authPassword.value = '';
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = '登入工作平台';
+        setTimeout(() => {
+          try { authEmail.focus(); } catch (_) {}
+        }, 50);
+      }
+
       function showLoader(name) {
         clearTimeout(loaderTimer);
         loaderText.textContent = '正在載入 ' + name + '…';
         loader.classList.add('visible');
-        // 保險：避免某些瀏覽器未觸發 load 事件而一直遮住
-        loaderTimer = setTimeout(hideLoader, 10000);
+        loaderTimer = setTimeout(hideLoader, 12000);
       }
 
       function hideLoader() {
@@ -409,13 +754,32 @@
         btnReload.classList.remove('spinning');
       }
 
-      function buildUrl(key, extraParams) {
+      function buildUrl(key, extraParams, ssoTicket) {
         const base = APPS[key].url;
-        if (!extraParams || !extraParams.toString()) return base;
-        return base + '?' + extraParams.toString();
+        const params = new URLSearchParams(extraParams ? extraParams.toString() : '');
+        if (ssoTicket) {
+          params.set('ssoTicket', ssoTicket);
+          params.set('sso', '1');
+        }
+        const qs = params.toString();
+        return qs ? (base + '?' + qs) : base;
       }
 
-      function getOrCreateFrame(key, targetUrl, forceReload) {
+      async function requestTicket(key) {
+        const res = await callAuthApi('issueSsoTicket', [portalToken, key]);
+        if (!res || !res.ok || !res.data || !res.data.ok || !res.data.ticket) {
+          const errMsg = (res && (res.error || (res.data && res.data.error))) || '';
+          if (/UNAUTHORIZED|未登入|過期/i.test(errMsg)) {
+            clearToken();
+            showAuthScreen('登入已過期，請重新登入');
+            return null;
+          }
+          throw new Error(errMsg || '無法取得單一登入憑證');
+        }
+        return res.data.ticket;
+      }
+
+      function getOrCreateFrame(key) {
         let frame = frames[key];
         if (!frame) {
           frame = document.createElement('iframe');
@@ -432,21 +796,14 @@
           stage.appendChild(frame);
           frames[key] = frame;
         }
-
-        if (forceReload || !frame.dataset.loadedUrl || frame.dataset.loadedUrl !== targetUrl) {
-          loaded[key] = false;
-          frame.dataset.loadedUrl = targetUrl;
-          frame.src = targetUrl;
-        }
         return frame;
       }
 
-      function selectApp(key, options) {
-        if (!APPS[key]) key = DEFAULT_APP;
+      async function selectApp(key, options) {
+        if (!canAccessApp(key, currentEmployee)) {
+          key = canAccessApp(DEFAULT_APP, currentEmployee) ? DEFAULT_APP : 'skatelog';
+        }
         const opts = options || {};
-        const targetUrl = buildUrl(key, opts.extraParams);
-        const frame = getOrCreateFrame(key, targetUrl, !!opts.forceReload);
-
         currentKey = key;
 
         Object.keys(frames).forEach((k) => {
@@ -459,19 +816,11 @@
           tab.setAttribute('aria-selected', String(isActive));
         });
 
-        btnExternal.href = targetUrl;
+        btnExternal.href = buildUrl(key, opts.extraParams, '');
         document.title = APPS[key].name + '｜Roller School';
 
-        if (!loaded[key] || opts.forceReload) {
-          showLoader(APPS[key].name);
-        } else {
-          hideLoader();
-        }
-
         if (!opts.skipHistory) {
-          try {
-            localStorage.setItem(STORAGE_KEY, key);
-          } catch (_) {}
+          try { localStorage.setItem(STORAGE_LAST_APP, key); } catch (_) {}
           const nextUrl = new URL(window.location.href);
           nextUrl.searchParams.set('app', key);
           if (!opts.keepExtraParams) {
@@ -481,7 +830,107 @@
           }
           history.replaceState(null, '', nextUrl.toString());
         }
+
+        const frame = getOrCreateFrame(key);
+        frame.classList.add('active');
+
+        const needsLoad = !!opts.forceReload || !frame.dataset.loadedKey;
+        if (!needsLoad) {
+          if (loaded[key]) hideLoader();
+          else showLoader(APPS[key].name);
+          return;
+        }
+
+        loaded[key] = false;
+        showLoader(APPS[key].name);
+        try {
+          const ticket = await requestTicket(key);
+          if (!ticket) return;
+          if (currentKey !== key && !opts.background) return;
+          const targetUrl = buildUrl(key, opts.extraParams, ticket);
+          frame.dataset.loadedKey = key;
+          if (opts.forceReload && frame.src && frame.src !== 'about:blank') {
+            frame.src = 'about:blank';
+            setTimeout(() => { frame.src = targetUrl; }, 40);
+          } else {
+            frame.src = targetUrl;
+          }
+        } catch (err) {
+          hideLoader();
+          alert(err.message || '載入系統失敗，請稍後再試');
+        }
       }
+
+      function enterWorkShell(emp) {
+        currentEmployee = emp;
+        const ft = isFullTime(emp);
+
+        userChip.textContent = emp.name || emp.email || '已登入';
+        userChip.title = (emp.name || '') + (emp.email ? ' (' + emp.email + ')' : '') + (isRemembered ? ' · 記住此裝置 7 天' : ' · 本次工作階段 12 小時');
+
+        tabs.forEach((tab) => {
+          const k = tab.dataset.app;
+          tab.classList.toggle('hidden', APPS[k] && APPS[k].fullTimeOnly && !ft);
+        });
+
+        authScreen.classList.add('hidden');
+        workShell.classList.remove('hidden');
+
+        // 支援 ?app=sales&studentId=xxx 等參數透傳
+        const initParams = new URLSearchParams(window.location.search);
+        const paramApp = initParams.get('app');
+        const extraParams = new URLSearchParams();
+        initParams.forEach((v, k) => {
+          if (k !== 'app' && k !== 'ssoTicket' && k !== 'sso') extraParams.set(k, v);
+        });
+
+        let startApp = ft ? DEFAULT_APP : 'skatelog';
+        if (paramApp && canAccessApp(paramApp, emp)) {
+          startApp = paramApp;
+        } else {
+          try {
+            const saved = localStorage.getItem(STORAGE_LAST_APP);
+            if (saved && canAccessApp(saved, emp)) startApp = saved;
+          } catch (_) {}
+        }
+
+        selectApp(startApp, {
+          extraParams: extraParams,
+          keepExtraParams: !!extraParams.toString()
+        });
+      }
+
+      // 統一登入提交
+      authForm.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const email = authEmail.value.trim().toLowerCase();
+        const pass = authPassword.value;
+        const remember = !!rememberDevice.checked;
+        if (!email || !pass) {
+          showAuthError('請輸入員工電郵與密碼');
+          return;
+        }
+        showAuthError('');
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = '驗證中…';
+
+        try {
+          const res = await callAuthApi('login', [email, pass, remember]);
+          if (!res || !res.ok || !res.data || !res.data.ok || !res.data.token || !res.data.employee) {
+            const errMsg = (res && (res.error || (res.data && res.data.error))) || '帳號或密碼錯誤';
+            showAuthError(errMsg);
+            authSubmitBtn.disabled = false;
+            authSubmitBtn.textContent = '登入工作平台';
+            return;
+          }
+          saveToken(res.data.token, remember);
+          enterWorkShell(res.data.employee);
+        } catch (err) {
+          showAuthError(err.message || '連線失敗，請稍後再試');
+          authSubmitBtn.disabled = false;
+          authSubmitBtn.textContent = '登入工作平台';
+        }
+      });
 
       tabs.forEach((tab) => {
         tab.addEventListener('click', () => {
@@ -494,42 +943,76 @@
       btnReload.addEventListener('click', () => {
         if (!currentKey) return;
         btnReload.classList.add('spinning');
-        const currentUrl = frames[currentKey] && frames[currentKey].dataset.loadedUrl;
-        const frame = frames[currentKey];
-        if (frame && currentUrl) {
-          loaded[currentKey] = false;
-          showLoader(APPS[currentKey].name);
-          frame.src = 'about:blank';
-          setTimeout(() => {
-            frame.src = currentUrl;
-          }, 40);
-        } else {
-          selectApp(currentKey, { forceReload: true, skipHistory: true });
+        selectApp(currentKey, { forceReload: true, skipHistory: true });
+      });
+
+      btnExternal.addEventListener('click', async (ev) => {
+        if (!currentKey || !portalToken) return;
+        ev.preventDefault();
+        try {
+          const ticket = await requestTicket(currentKey);
+          if (!ticket) return;
+          window.open(buildUrl(currentKey, null, ticket), '_blank', 'noopener');
+        } catch (err) {
+          alert(err.message || '無法開啟新分頁');
         }
       });
 
-      // 初始化：支援 ?app=sales&studentId=xxx 等參數透傳
-      const initParams = new URLSearchParams(window.location.search);
-      const paramApp = initParams.get('app');
-      const extraParams = new URLSearchParams();
-      initParams.forEach((v, k) => {
-        if (k !== 'app') extraParams.set(k, v);
-      });
-
-      let startApp = DEFAULT_APP;
-      if (paramApp && APPS[paramApp]) {
-        startApp = paramApp;
-      } else {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY);
-          if (saved && APPS[saved]) startApp = saved;
-        } catch (_) {}
+      async function performLogout() {
+        const tok = portalToken;
+        clearToken();
+        showAuthScreen('');
+        if (tok) {
+          try { await callAuthApi('logout', [tok]); } catch (_) {}
+        }
       }
 
-      selectApp(startApp, {
-        extraParams: extraParams,
-        keepExtraParams: !!extraParams.toString()
+      btnLogout.addEventListener('click', () => {
+        if (confirm('確定要登出 Roller School 工作平台及所有系統？')) {
+          performLogout();
+        }
       });
+
+      // 接收來自子系統 iframe 的自動續期請求或統一登出通知
+      window.addEventListener('message', async (ev) => {
+        if (!ev || !ev.data || typeof ev.data !== 'object') return;
+        const origin = String(ev.origin || '');
+        if (!/^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/i.test(origin) && origin !== 'https://script.google.com') {
+          return;
+        }
+        if (ev.data.type === 'RS_SSO_LOGOUT') {
+          performLogout();
+          return;
+        }
+        if (ev.data.type === 'RS_SSO_NEED_TICKET' && portalToken) {
+          const appKey = String(ev.data.app || currentKey || '').trim().toLowerCase();
+          if (APPS[appKey] && frames[appKey]) {
+            selectApp(appKey, { forceReload: true, skipHistory: true });
+          }
+        }
+      });
+
+      // 啟動：若已儲存 Token（sessionStorage 或 localStorage 7 天）先自動驗證
+      (async function boot() {
+        const saved = getStoredToken();
+        if (!saved.token) {
+          showAuthScreen('');
+          return;
+        }
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = '正在驗證登入狀態…';
+        try {
+          const res = await callAuthApi('checkSession', [saved.token]);
+          if (res && res.ok && res.data && res.data.ok && res.data.employee) {
+            portalToken = saved.token;
+            isRemembered = saved.remembered;
+            enterWorkShell(res.data.employee);
+            return;
+          }
+        } catch (_) {}
+        clearToken();
+        showAuthScreen('');
+      })();
     })();
   </script>
 </body>
