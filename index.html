@@ -635,6 +635,9 @@
       let portalToken = '';
       let currentEmployee = null;
       let isRemembered = false;
+      let prefetchedTickets = {};
+      let prefetchedAt = 0;
+      let preloadStarted = false;
 
       // 動態同步真實可視高度（兼容手機瀏覽器網址列伸縮與鍵盤彈出）
       function syncViewportHeight() {
@@ -691,6 +694,19 @@
       function clearToken() {
         saveToken('', false);
         currentEmployee = null;
+        prefetchedTickets = {};
+        prefetchedAt = 0;
+        preloadStarted = false;
+      }
+
+      function storePrefetchedTickets(ticketsObj) {
+        if (ticketsObj && typeof ticketsObj === 'object') {
+          prefetchedTickets = Object.assign({}, ticketsObj);
+          prefetchedAt = Date.now();
+        } else {
+          prefetchedTickets = {};
+          prefetchedAt = 0;
+        }
       }
 
       async function callAuthApi(action, args) {
@@ -766,6 +782,11 @@
       }
 
       async function requestTicket(key) {
+        if (prefetchedTickets[key] && (Date.now() - prefetchedAt) < 150000) {
+          const cachedTicket = prefetchedTickets[key];
+          delete prefetchedTickets[key];
+          return cachedTicket;
+        }
         const res = await callAuthApi('issueSsoTicket', [portalToken, key]);
         if (!res || !res.ok || !res.data || !res.data.ok || !res.data.ticket) {
           const errMsg = (res && (res.error || (res.data && res.data.error))) || '';
@@ -777,6 +798,25 @@
           throw new Error(errMsg || '無法取得單一登入憑證');
         }
         return res.data.ticket;
+      }
+
+      function preloadOtherApps() {
+        if (preloadStarted || !portalToken || !currentEmployee) return;
+        preloadStarted = true;
+        const others = Object.keys(APPS).filter((k) => k !== currentKey && canAccessApp(k, currentEmployee));
+        others.forEach((k, idx) => {
+          setTimeout(async () => {
+            if (!portalToken || !currentEmployee) return;
+            const frame = getOrCreateFrame(k);
+            if (frame.dataset.loadedKey) return;
+            try {
+              const ticket = await requestTicket(k);
+              if (!ticket || frame.dataset.loadedKey) return;
+              frame.dataset.loadedKey = k;
+              frame.src = buildUrl(k, null, ticket);
+            } catch (_) {}
+          }, 350 * (idx + 1));
+        });
       }
 
       function getOrCreateFrame(key) {
@@ -791,7 +831,10 @@
           frame.addEventListener('load', () => {
             if (frame.getAttribute('src') === 'about:blank') return;
             loaded[key] = true;
-            if (currentKey === key) hideLoader();
+            if (currentKey === key) {
+              hideLoader();
+              preloadOtherApps();
+            }
           });
           stage.appendChild(frame);
           frames[key] = frame;
@@ -924,6 +967,7 @@
             return;
           }
           saveToken(res.data.token, remember);
+          storePrefetchedTickets(res.data.ssoTickets);
           enterWorkShell(res.data.employee);
         } catch (err) {
           showAuthError(err.message || '連線失敗，請稍後再試');
@@ -1006,6 +1050,7 @@
           if (res && res.ok && res.data && res.data.ok && res.data.employee) {
             portalToken = saved.token;
             isRemembered = saved.remembered;
+            storePrefetchedTickets(res.data.ssoTickets);
             enterWorkShell(res.data.employee);
             return;
           }
