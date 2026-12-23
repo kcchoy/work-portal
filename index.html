@@ -545,7 +545,7 @@
           <span class="label-short">SKATE</span>
           <span class="label-full">SKATE LOG</span>
         </button>
-          <button class="tab" type="button" role="tab" data-app="skatelog" aria-selected="false">
+        <button class="tab" type="button" role="tab" data-app="exam" aria-selected="false">
           <span class="label-short">EXAM</span>
           <span class="label-full">EXAM</span>
         </button>
@@ -608,10 +608,11 @@
           name: 'SKATE LOG',
           fullTimeOnly: false,
           url: 'https://script.google.com/macros/s/AKfycbw1cNt102O2iy4X1_g95GiH6bIVg9O68rEVL0rTCvqHImiWjfBbVhty-oMlmdq7eYlr/exec'
-        }
-        EAXM: {
+        },
+        exam: {
           name: 'EXAM',
           fullTimeOnly: false,
+          sso: false,
           url: 'https://script.google.com/macros/s/AKfycbyM2Xq2lL8Wjh54gphi4IZoQXGeZpdT71chgYzV7NjhaeidOgJPfqER7K6BAL1UDpu_Tg/exec'
         }
       };
@@ -812,7 +813,7 @@
       function preloadOtherApps() {
         if (preloadStarted || !portalToken || !currentEmployee) return;
         preloadStarted = true;
-        const others = Object.keys(APPS).filter((k) => k !== currentKey && canAccessApp(k, currentEmployee));
+        const others = Object.keys(APPS).filter((k) => k !== currentKey && APPS[k].sso !== false && canAccessApp(k, currentEmployee));
         others.forEach((k, idx) => {
           setTimeout(async () => {
             if (!portalToken || !currentEmployee) return;
@@ -896,9 +897,12 @@
         loaded[key] = false;
         showLoader(APPS[key].name);
         try {
-          const ticket = await requestTicket(key);
-          if (!ticket) return;
-          if (currentKey !== key && !opts.background) return;
+          let ticket = '';
+          if (APPS[key].sso !== false) {
+            ticket = await requestTicket(key);
+            if (!ticket) return;
+            if (currentKey !== key && !opts.background) return;
+          }
           const targetUrl = buildUrl(key, opts.extraParams, ticket);
           frame.dataset.loadedKey = key;
           if (opts.forceReload && frame.src && frame.src !== 'about:blank') {
@@ -1001,6 +1005,7 @@
 
       btnExternal.addEventListener('click', async (ev) => {
         if (!currentKey || !portalToken) return;
+        if (APPS[currentKey] && APPS[currentKey].sso === false) return;
         ev.preventDefault();
         try {
           const ticket = await requestTicket(currentKey);
